@@ -185,5 +185,30 @@ t_bool is_valid_pointer(void *ptr);
  */
 t_bool verify_block(t_block *block);
 
-// Memory
+// Utility functions for display and debugging
+/**
+ * Print a number in specified base to file descriptor
+ */
+void ft_putnbr(size_t n, int base, char *charset, int fd);
+
+/**
+ * Print a string to file descriptor
+ */
+void ft_putstr(const char *str, int fd);
+
+/**
+ * Print a memory address in hex format
+ */
+void ft_putaddr(void *addr, int fd);
+
+/**
+ * Print memory allocation summary
+ */
+void print_mem(void);
+
+/**
+ * Print hex dump of memory region
+ */
+void print_hex_dump(void *addr, size_t size);
+
 #endif

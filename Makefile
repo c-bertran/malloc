@@ -22,6 +22,7 @@ SRCS = $(SRCS_DIR)/calloc.c \
 	$(SRCS_DIR)/internal/block.c \
 	$(SRCS_DIR)/internal/defrag.c \
 	$(SRCS_DIR)/internal/system.c \
+	$(SRCS_DIR)/internal/utils.c \
 	$(SRCS_DIR)/internal/validation.c \
 	$(SRCS_DIR)/internal/zone.c
 
@@ -30,7 +31,11 @@ OBJS = $(SRCS:$(SRCS_DIR)/%.c=$(OBJS_DIR)/%.o)
 
 # Compiler and flags
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -fPIC -g3 -ggdb -O0
+ifeq ($(DEBUG), 1)
+	CFLAGS = -Wall -Wextra -Werror -fPIC -g3 -ggdb -O0
+else
+	CFLAGS = -Wall -Wextra -Werror -fPIC -O0
+endif
 INCLUDES = -I$(INCS_DIR)
 LDFLAGS = -shared
 
