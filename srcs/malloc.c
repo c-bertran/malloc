@@ -21,6 +21,11 @@ void *malloc(size_t size) {
 		pthread_mutex_unlock(&g_malloc_mutex);
 		return NULL;
 	} // Too large for this system
+
+	// Determine zone type based on user-requested size
+	zone_type_t type = GET_ZONE_TYPE(size);
+
+	// Calculate actual needed size with metadata
 	size_t needed_size = CALC_NEEDED_SIZE(size);
 	if (needed_size < size) {
 		pthread_mutex_unlock(&g_malloc_mutex);
@@ -33,7 +38,8 @@ void *malloc(size_t size) {
 		return NULL;
 	} // Another overflow check
 
-	t_zone *zone = find_zone_for_size(needed_size);
+	// Find zone based on type (from user size) and needed_size (for capacity)
+	t_zone *zone = find_zone_for_type_and_size(type, needed_size);
 	if (!zone) {
 		pthread_mutex_unlock(&g_malloc_mutex);
 		return NULL;

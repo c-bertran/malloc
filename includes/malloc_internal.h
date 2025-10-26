@@ -105,6 +105,12 @@ t_zone *create_zone(zone_type_t type, size_t size);
 t_zone *find_zone_for_size(size_t size);
 
 /**
+ * Find appropriate zone for a specific type and needed size
+ * (allows determining type based on user size, not total size)
+ */
+t_zone *find_zone_for_type_and_size(zone_type_t type, size_t needed_size);
+
+/**
  * Find a zone containing a specific pointer
  */
 t_zone *find_zone_containing(void *ptr);

@@ -44,13 +44,12 @@ t_zone *create_zone(zone_type_t type, size_t size) {
 	return zone;
 }
 
-t_zone *find_zone_for_size(size_t size) {
-	zone_type_t type = GET_ZONE_TYPE(size);
+t_zone *find_zone_for_type_and_size(zone_type_t type, size_t needed_size) {
 	t_zone *zone = g_zones;
 
 	while (zone) {
-		if (zone->type == type && zone->free_space >= size) {
-			t_block *block = find_free_block(zone, size);
+		if (zone->type == type && zone->free_space >= needed_size) {
+			t_block *block = find_free_block(zone, needed_size);
 			if (block)
 				return zone;
 		}
@@ -67,10 +66,15 @@ t_zone *find_zone_for_size(size_t size) {
 		break;
 	case ZONE_LARGE:
 	default:
-		zone_size = ALIGN(size + sizeof(t_zone) + BLOCK_METADATA_SIZE);
+		zone_size = ALIGN(needed_size + sizeof(t_zone) + BLOCK_METADATA_SIZE);
 	}
 
 	return create_zone(type, zone_size);
+}
+
+t_zone *find_zone_for_size(size_t size) {
+	zone_type_t type = GET_ZONE_TYPE(size);
+	return find_zone_for_type_and_size(type, size);
 }
 
 t_zone *find_zone_containing(void *ptr) {
