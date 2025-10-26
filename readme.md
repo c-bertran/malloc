@@ -133,6 +133,7 @@ make CFLAGS="-Wall -Wextra -Werror -fPIC -DDEBUG_MALLOC=1"
 - absurd: Extreme test cases to stress the implementation
 - advanced: Real-world allocation patterns, stability tests
 - gnl: Get Next Line test for real program allocation patterns
+- final_check: Allocation efficiency
 
 ### Running Tests
 ```bash
@@ -148,7 +149,9 @@ make thread
 make absurd
 make advanced
 make gnl
+make final_check
 ```
+
 ### Test Coverage
 The tests verify:
 
@@ -159,3 +162,4 @@ The tests verify:
 - Memory leak detection
 - Stability in long-running scenarios
 - Memory Visualization
+- Allocation efficiency (page reclaims)

@@ -1,4 +1,3 @@
-#include "malloc.h"
 #include "malloc_internal.h"
 
 float calculate_fragmentation(t_zone *zone) {

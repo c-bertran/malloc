@@ -61,7 +61,7 @@ void logger(const char *operation, void *ptr, size_t size) {
 	buffer[pos++] = '\n';
 
 	// Write the log message
-	write(2, buffer, pos); // Write to stderr
+	write(2, buffer, pos);
 #else
 	(void)operation;
 	(void)ptr;

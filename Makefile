@@ -81,13 +81,19 @@ fclean: clean
 
 # Test suite
 test:
+	@echo "Running test suite"
+	@$(MAKE) all
+	@cd tests && $(MAKE) && $(MAKE) clean && cd ..
+
+# Test with debug output
+test_debug:
 	@echo "Building with DEBUG_MALLOC=1 for testing"
 	@$(MAKE) CFLAGS="$(CFLAGS) -D DEBUG_MALLOC=1" all
-	@echo "Running test suite"
+	@echo "Running test suite with debug output"
 	@cd tests && $(MAKE) && $(MAKE) clean && cd ..
 	@$(MAKE) fclean
 
 # Rebuild
 re: fclean all
 
-.PHONY: all clean fclean re test
+.PHONY: all clean fclean re test test_debug

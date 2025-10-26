@@ -1,4 +1,3 @@
-#include "malloc.h"
 #include "malloc_internal.h"
 
 t_bool is_valid_pointer(void *ptr) {

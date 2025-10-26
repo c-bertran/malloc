@@ -1,4 +1,3 @@
-#include "malloc.h"
 #include "malloc_internal.h"
 
 void init_malloc_system(void) {

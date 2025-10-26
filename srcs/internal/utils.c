@@ -1,4 +1,3 @@
-#include "malloc.h"
 #include "malloc_internal.h"
 
 void ft_putnbr(size_t n, int base, char *charset, int fd) {

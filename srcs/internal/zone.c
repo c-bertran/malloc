@@ -1,4 +1,3 @@
-#include "malloc.h"
 #include "malloc_internal.h"
 
 t_zone *create_zone(zone_type_t type, size_t size) {

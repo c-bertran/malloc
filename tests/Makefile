@@ -5,7 +5,7 @@ CC = gcc
 CFLAGS = -Wall -Wextra -Werror -I../includes -g3 -ggdb -O0
 LDFLAGS = -L.. -lft_malloc -lpthread
 
-all: libft_malloc basic edge performance thread absurd advanced gnl
+all: libft_malloc basic edge performance thread absurd advanced gnl final_check
 
 libft_malloc:
 	$(MAKE) -C .. # Build the malloc library in the parent directory
@@ -39,6 +39,10 @@ gnl: test_gnl
 	@echo "Running GNL test..."
 	@env LD_LIBRARY_PATH=.. ./test_gnl $(SRCS_DIR)/gnl/
 
+final_check: test_final_check
+	@chmod +x final_check.sh
+	@./final_check.sh
+
 # Build test executables
 test_basic: $(SRCS_DIR)/basic.c $(SRCS_DIR)/printf.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
@@ -61,8 +65,11 @@ test_advanced: $(SRCS_DIR)/advanced.c $(SRCS_DIR)/printf.c
 test_gnl: $(SRCS_DIR)/gnl/gnl.c $(SRCS_DIR)/gnl/main.c $(SRCS_DIR)/printf.c
 	$(CC) $(CFLAGS) -I$(SRCS_DIR)/gnl -o $@ $^ $(LDFLAGS)
 
+test_final_check: $(SRCS_DIR)/final_check.c $(SRCS_DIR)/printf.c
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
 clean:
-	rm -f test_basic test_edge_cases test_performance test_thread test_absurd test_advanced test_gnl
+	rm -f test_basic test_edge_cases test_performance test_thread test_absurd test_advanced test_gnl test_final_check
 	$(MAKE) -C .. clean # Clean the malloc library as well
 
-.PHONY: all basic edge performance thread absurd advanced gnl clean libft_malloc
+.PHONY: all basic edge performance thread absurd advanced gnl final_check clean libft_malloc

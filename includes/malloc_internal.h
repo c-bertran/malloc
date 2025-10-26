@@ -1,5 +1,8 @@
 #ifndef FT_MALLOC_INTERNAL_H
 #define FT_MALLOC_INTERNAL_H
+
+#define _GNU_SOURCE
+
 #include "bool.h"
 #include <limits.h>
 #include <pthread.h>
