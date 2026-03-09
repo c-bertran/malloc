@@ -2,10 +2,10 @@ NAME = malloc_test
 
 SRCS_DIR = srcs
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -I../includes -g3 -ggdb -O0
+CFLAGS = -Wall -Wextra -Werror -I../includes -g3 -ggdb -O0 -Wno-use-after-free -Wno-free-nonheap-object
 LDFLAGS = -L.. -lft_malloc -lpthread
 
-all: libft_malloc basic edge performance thread absurd advanced gnl final_check
+all: libft_malloc basic edge performance thread absurd advanced gnl final_check pagefault show_verify
 
 libft_malloc:
 	$(MAKE) -C .. # Build the malloc library in the parent directory
@@ -40,8 +40,16 @@ gnl: test_gnl
 	@env LD_LIBRARY_PATH=.. ./test_gnl $(SRCS_DIR)/gnl/
 
 final_check: test_final_check
-	@chmod +x final_check.sh
-	@./final_check.sh
+	@echo "Running final check tests..."
+	@env LD_LIBRARY_PATH=.. ./test_final_check
+
+pagefault: test_pagefault
+	@echo "Running page fault benchmarks..."
+	@env LD_LIBRARY_PATH=.. ./test_pagefault
+
+show_verify: test_show_verify
+	@echo "Running show_alloc_mem verification..."
+	@env LD_LIBRARY_PATH=.. ./test_show_verify
 
 # Build test executables
 test_basic: $(SRCS_DIR)/basic.c $(SRCS_DIR)/printf.c
@@ -68,8 +76,14 @@ test_gnl: $(SRCS_DIR)/gnl/gnl.c $(SRCS_DIR)/gnl/main.c $(SRCS_DIR)/printf.c
 test_final_check: $(SRCS_DIR)/final_check.c $(SRCS_DIR)/printf.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
+test_pagefault: $(SRCS_DIR)/pagefault_check.c $(SRCS_DIR)/printf.c
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+test_show_verify: $(SRCS_DIR)/show_verification.c $(SRCS_DIR)/printf.c
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
 clean:
-	rm -f test_basic test_edge_cases test_performance test_thread test_absurd test_advanced test_gnl test_final_check
+	rm -f test_basic test_edge_cases test_performance test_thread test_absurd test_advanced test_gnl test_final_check test_pagefault test_show_verify
 	$(MAKE) -C .. clean # Clean the malloc library as well
 
-.PHONY: all basic edge performance thread absurd advanced gnl final_check clean libft_malloc
+.PHONY: all basic edge performance thread absurd advanced gnl final_check pagefault show_verify clean libft_malloc

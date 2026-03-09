@@ -328,12 +328,5 @@ int main(int argc, char **argv) {
 	ft_printf("=== Test 5: show_alloc_mem test ===\n");
 	test5_show_alloc_mem();
 	
-	ft_printf("\n╔════════════════════════════════════════════════════════════╗\n");
-	ft_printf("║              CORE TESTS COMPLETED                          ║\n");
-	ft_printf("╚════════════════════════════════════════════════════════════╝\n\n");
-	
-	ft_printf("To run memory efficiency tests with /usr/bin/time, use:\n");
-	ft_printf("  cd tests && ./analyze_school.sh\n\n");
-	
 	return 0;
 }

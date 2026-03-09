@@ -2,7 +2,7 @@
 #include "malloc_internal.h"
 
 void *realloc(void *ptr, size_t size) {
-	if (ptr == NULL)
+	if (!ptr)
 		return malloc(size);
 
 	if (size == 0) {
@@ -18,50 +18,34 @@ void *realloc(void *ptr, size_t size) {
 		return NULL;
 	}
 
-	t_block *block = (t_block *)((char *)ptr - BLOCK_METADATA_SIZE);
-
-	if (!verify_block(block)) {
-		pthread_mutex_unlock(&g_malloc_mutex);
-		return NULL;
+	/* Validate pointer for TINY/SMALL zones */
+	if (zone->type != ZONE_LARGE) {
+		int slot = ptr_to_slot(zone, ptr);
+		if (slot < 0 || !bitmap_is_set(zone, slot)) {
+			pthread_mutex_unlock(&g_malloc_mutex);
+			return NULL;
+		}
 	}
 
-	size_t needed_size = CALC_NEEDED_SIZE(size);
+	size_t old_size = zone->slot_size;
+	zone_type_t new_type = GET_ZONE_TYPE(size);
 
-	// Case 1: Current block is big enough
-	if (block->size >= needed_size) {
-		// We can split the block if it's significantly larger
-		if (block->size > needed_size + BLOCK_METADATA_SIZE + MALLOC_ALIGNMENT) {
-			block = split_block(block, needed_size);
-		}
+	/* If new size fits in same zone type, keep current pointer */
+	if (zone->type != ZONE_LARGE && zone->type == new_type) {
 		pthread_mutex_unlock(&g_malloc_mutex);
 		return ptr;
 	}
 
-	// Case 2: Try to merge with next block if it's free
-	if (block->next && block->next->is_free &&
-	    block->size + BLOCK_METADATA_SIZE + block->next->size >= needed_size) {
-
-		// Merge with next block
-		block->size += BLOCK_METADATA_SIZE + block->next->size;
-		block->next = block->next->next;
-		if (block->next)
-			block->next->prev = block;
-
-		// Split if needed
-		if (block->size > needed_size + BLOCK_METADATA_SIZE + MALLOC_ALIGNMENT) {
-			block = split_block(block, needed_size);
-		}
-
-		pthread_mutex_unlock(&g_malloc_mutex);
-		return ptr;
-	}
-
-	// Case 3: Need to allocate new block
 	pthread_mutex_unlock(&g_malloc_mutex);
+
+	/* Need to allocate new zone - copy and free old */
 	void *new_ptr = malloc(size);
-	if (new_ptr) {
-		block_memcpy(new_ptr, ptr, block->size < size ? block->size : size);
-		free(ptr);
-	}
+	if (!new_ptr)
+		return NULL;
+
+	size_t copy_size = (old_size < size) ? old_size : size;
+	block_memcpy(new_ptr, ptr, copy_size);
+	free(ptr);
+
 	return new_ptr;
 }
